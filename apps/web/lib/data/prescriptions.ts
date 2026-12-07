@@ -1,18 +1,10 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import { ageOn, toSaoPauloDate } from "@/lib/format";
 
 function check<T>(result: { data: T | null; error: { message: string } | null }, what: string): T {
   if (result.error) throw new Error(`Falha ao carregar ${what}: ${result.error.message}`);
   return result.data as T;
-}
-
-function age(birthDate: string, today: Date): number {
-  const birth = new Date(`${birthDate}T00:00:00`);
-  let years = today.getFullYear() - birth.getFullYear();
-  const beforeBirthday =
-    today.getMonth() < birth.getMonth() || (today.getMonth() === birth.getMonth() && today.getDate() < birth.getDate());
-  if (beforeBirthday) years -= 1;
-  return years;
 }
 
 /** Opções do formulário de nova receita (tudo filtrado pela RLS). */
@@ -27,13 +19,13 @@ export async function getPrescriptionFormData() {
       .order("name"),
     supabase.from("tags").select("id, code, status, medication_id, prescriptions(id)").in("status", ["gravada", "ativa"]).order("created_at"),
   ]);
-  const today = new Date();
+  const today = toSaoPauloDate(new Date());
   return {
-    today: today.toISOString().slice(0, 10),
+    today,
     patients: check(patients, "pacientes").map((p) => ({
       id: p.id,
       name: p.full_name,
-      age: age(p.birth_date, today),
+      age: ageOn(p.birth_date, today),
       consented: p.consents.some((c) => c.status === "consentiu" && c.health_data),
     })),
     medications: check(medications, "medicamentos"),

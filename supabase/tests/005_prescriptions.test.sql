@@ -78,11 +78,6 @@ $$, '23514', null, 'validade não pode ser antes da emissão');
 select throws_ok($$
   update public.prescriptions set photo_path = '00000000-0000-0000-0000-00000000000b/qualquer' where id = '00000000-0000-0000-0000-0000000000aa'
 $$, '23514', null, 'foto só no caminho {farmácia}/{receita}');
-select lives_ok($$
-  update public.prescriptions
-  set photo_path = '00000000-0000-0000-0000-00000000000a/00000000-0000-0000-0000-0000000000aa'
-  where id = '00000000-0000-0000-0000-0000000000aa'
-$$, 'foto no caminho correto');
 
 -- storage (configuração do bucket conferida como dono do banco)
 reset role;
@@ -95,6 +90,11 @@ select lives_ok($$
   insert into storage.objects (bucket_id, name)
   values ('prescription-photos', '00000000-0000-0000-0000-00000000000a/00000000-0000-0000-0000-0000000000aa')
 $$, 'membro de A envia foto na pasta de A');
+select lives_ok($$
+  update public.prescriptions
+  set photo_path = '00000000-0000-0000-0000-00000000000a/00000000-0000-0000-0000-0000000000aa'
+  where id = '00000000-0000-0000-0000-0000000000aa'
+$$, 'foto no caminho correto');
 select throws_ok($$
   insert into storage.objects (bucket_id, name)
   values ('prescription-photos', '00000000-0000-0000-0000-00000000000b/00000000-0000-0000-0000-0000000000aa')

@@ -63,3 +63,25 @@ export function formatLastRead(iso: string | null, now: Date): string {
   const day = new Intl.DateTimeFormat("pt-BR", { timeZone: TIME_ZONE, day: "2-digit", month: "2-digit" }).format(read);
   return `${day}, ${time}`;
 }
+
+/** Data civil (AAAA-MM-DD) em São Paulo, independente do fuso do servidor. */
+export function toSaoPauloDate(date: Date): string {
+  return dayKey(date);
+}
+
+/** Início do mês corrente em São Paulo (sem horário de verão desde 2019: -03:00). */
+export function monthStartSaoPaulo(now: Date): string {
+  return `${toSaoPauloDate(now).slice(0, 7)}-01T00:00:00-03:00`;
+}
+
+/** Idade completa em `today` (AAAA-MM-DD), comparando só as datas civis. */
+export function ageOn(birthDate: string, today: string): number {
+  const years = Number(today.slice(0, 4)) - Number(birthDate.slice(0, 4));
+  return today.slice(5, 10) < birthDate.slice(5, 10) ? years - 1 : years;
+}
+
+export function expiryLabel(days: number): string {
+  if (days <= 0) return "Receita vence hoje";
+  if (days === 1) return "Receita vence amanhã";
+  return `Receita vence em ${days} dias`;
+}

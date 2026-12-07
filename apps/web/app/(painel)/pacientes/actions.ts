@@ -16,6 +16,9 @@ function idFrom(formData: FormData, key = "id"): string | null {
 }
 
 function fail(where: string, error: { code?: string; message: string }, formData?: FormData): FormState {
+  if (error.code === "23505" && error.message.includes("cpf")) {
+    return { fieldErrors: { cpf: "Já existe um paciente com este CPF nesta farmácia." }, values: formData && formValues(formData) };
+  }
   console.error(where, error.code, error.message);
   return { error: GENERIC_ERROR, values: formData && formValues(formData) };
 }
@@ -53,8 +56,9 @@ export async function updatePatient(_previous: FormState, formData: FormData): P
   const { full_name, birth_date, phone, email, cpf, caregiver_name, caregiver_phone } = parsed.data;
   const patient = { full_name, birth_date, phone, email, cpf, caregiver_name, caregiver_phone };
   const supabase = await createClient();
-  const { error } = await supabase.from("patients").update(patient).eq("id", id);
+  const { data, error } = await supabase.from("patients").update(patient).eq("id", id).select("id");
   if (error) return fail("updatePatient", error, formData);
+  if (data.length === 0) return { error: "Paciente não encontrado.", values: formValues(formData) };
   refresh();
   return { success: "Dados do paciente salvos." };
 }
@@ -89,9 +93,14 @@ export async function revokeConsent(formData: FormData): Promise<void> {
   const id = idFrom(formData);
   if (!id) return;
   const supabase = await createClient();
-  const { error } = await supabase.from("consents").update({ status: "revogado" }).eq("id", id).neq("status", "revogado");
-  if (error) {
-    fail("revokeConsent", error);
+  const { data, error } = await supabase
+    .from("consents")
+    .update({ status: "revogado" })
+    .eq("id", id)
+    .neq("status", "revogado")
+    .select("id");
+  if (error || data.length === 0) {
+    if (error) fail("revokeConsent", error);
     throw new Error("Não foi possível registrar a revogação.");
   }
   refresh();

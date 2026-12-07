@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { login, snapshot } from "./helpers";
+import { login, randomCpf, snapshot } from "./helpers";
 
 const consentCard = (page: import("@playwright/test").Page) => page.getByRole("region", { name: "Consentimento LGPD" });
 
@@ -21,7 +21,7 @@ test("cadastra paciente, imprime o termo e confirma a assinatura", async ({ page
   await expect(page.getByLabel("Nome completo")).toHaveValue(name);
 
   await page.getByLabel("Celular (WhatsApp)").fill("(31) 99876-5432");
-  await page.getByLabel("CPF (opcional)").fill("529.982.247-25");
+  await page.getByLabel("CPF (opcional)").fill(randomCpf());
   await page.getByRole("button", { name: "Salvar paciente" }).click();
 
   await expect(page).toHaveURL(/\/pacientes\/[0-9a-f-]+\?salvo=1/);

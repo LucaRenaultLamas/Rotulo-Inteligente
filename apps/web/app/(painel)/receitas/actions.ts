@@ -66,38 +66,50 @@ export async function createPrescription(_previous: FormState, formData: FormDat
     return { ...friendly({ message: "consentimento" }), values };
   }
 
+  // 1. Receita como rascunho, sem foto: o banco valida consentimento e tag antes de qualquer efeito.
   const id = randomUUID();
   const pharmacyId = member.pharmacy.id;
-  let photoPath: string | null = null;
-  if (photo) {
-    photoPath = `${pharmacyId}/${id}`;
-    const upload = await supabase.storage.from(BUCKET).upload(photoPath, photo.bytes, { contentType: photo.type, upsert: false });
-    if (upload.error) {
-      console.error("createPrescription upload", upload.error.message);
-      return { error: "Não foi possível enviar a foto. Tente de novo.", values };
-    }
-  }
-
-  let tagId: string | null = tag.kind === "existente" ? tag.id : null;
-  if (tag.kind === "nova" && activate) {
-    const created = await supabase
-      .from("tags")
-      .insert({ pharmacy_id: pharmacyId, medication_id: prescription.medication_id })
-      .select("id")
-      .single();
-    if (created.error) return { ...friendly(created.error), values };
-    tagId = created.data.id;
-  }
-
   const inserted = await supabase.from("prescriptions").insert({
     ...prescription,
     id,
     pharmacy_id: pharmacyId,
-    tag_id: tagId,
-    photo_path: photoPath,
-    status: activate ? "ativa" : "rascunho",
+    tag_id: tag.kind === "existente" ? tag.id : null,
+    status: "rascunho",
   });
   if (inserted.error) return { ...friendly(inserted.error), values };
 
-  redirect(activate && tag.kind === "nova" && tagId ? `/tags?id=${tagId}&nova=1` : `/receitas?salva=${activate ? "ativa" : "rascunho"}`);
+  // 2. Foto em {farmácia}/{receita} (a política do bucket só aceita receita existente e sem foto).
+  const finish: { photo_path?: string; tag_id?: string; status?: "ativa" } = {};
+  if (photo) {
+    const path = `${pharmacyId}/${id}`;
+    const upload = await supabase.storage.from(BUCKET).upload(path, photo.bytes, { contentType: photo.type, upsert: false });
+    if (upload.error) {
+      console.error("createPrescription upload", upload.error.message);
+      redirect("/receitas?salva=sem-foto");
+    }
+    finish.photo_path = path;
+  }
+
+  // 3. Tag nova só ao ativar; se falhar, a receita fica como rascunho (sem tag órfã).
+  if (tag.kind === "nova" && activate) {
+    const created = await supabase.from("tags").insert({ pharmacy_id: pharmacyId, medication_id: prescription.medication_id }).select("id").single();
+    if (created.error) {
+      console.error("createPrescription tag", created.error.code, created.error.message);
+      redirect("/receitas?salva=incompleta");
+    }
+    finish.tag_id = created.data.id;
+  }
+  if (activate) finish.status = "ativa";
+
+  // 4. Conclui: foto, tag e status de uma vez.
+  if (Object.keys(finish).length > 0) {
+    const updated = await supabase.from("prescriptions").update(finish).eq("id", id);
+    if (updated.error) {
+      console.error("createPrescription finish", updated.error.code, updated.error.message);
+      redirect("/receitas?salva=incompleta");
+    }
+  }
+  const tagId = finish.tag_id;
+
+  redirect(tagId ? `/tags?id=${tagId}&nova=1` : `/receitas?salva=${activate ? "ativa" : "rascunho"}`);
 }

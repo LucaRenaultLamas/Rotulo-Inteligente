@@ -38,3 +38,21 @@ describe("formatLastRead (America/Sao_Paulo)", () => {
   test("older", () => expect(formatLastRead("2026-12-03T01:05:00Z", now)).toBe("02/12, 22:05"));
   test("never read", () => expect(formatLastRead(null, now)).toBe("—"));
 });
+
+import { ageOn, expiryLabel, monthStartSaoPaulo, toSaoPauloDate } from "./format";
+
+describe("datas no fuso de São Paulo", () => {
+  test("23h em SP ainda é o mesmo dia (UTC já virou)", () =>
+    expect(toSaoPauloDate(new Date("2026-12-08T02:00:00Z"))).toBe("2026-12-07"));
+  test("início do mês às 0h de SP", () =>
+    expect(monthStartSaoPaulo(new Date("2027-01-01T01:00:00Z"))).toBe("2026-12-01T00:00:00-03:00"));
+  test("idade antes e no aniversário", () => {
+    expect(ageOn("1951-03-12", "2027-03-11")).toBe(75);
+    expect(ageOn("1951-03-12", "2027-03-12")).toBe(76);
+  });
+  test.each([
+    [0, "Receita vence hoje"],
+    [1, "Receita vence amanhã"],
+    [5, "Receita vence em 5 dias"],
+  ])("vencimento em %i dias", (days, label) => expect(expiryLabel(days)).toBe(label));
+});

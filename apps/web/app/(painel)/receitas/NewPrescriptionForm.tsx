@@ -223,7 +223,7 @@ export function NewPrescriptionForm({ data, initialPatientId }: { data: Prescrip
         </p>
         {state.error && <Notice tone="danger">{state.error}</Notice>}
         <CardActions>
-          <Button type="submit" name="intent" value="rascunho" variant="secondary" disabled={pending}>
+          <Button type="submit" name="intent" value="rascunho" variant="secondary" disabled={pending || (patient && !patient.consented)}>
             Salvar rascunho
           </Button>
           <Button type="submit" name="intent" value="ativar" disabled={pending || (patient && !patient.consented)}>

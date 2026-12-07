@@ -17,7 +17,13 @@ type Props = { params: Promise<{ code: string }> };
 async function TagRead({ params }: Props) {
   await connection();
   const { code } = await params;
-  const canonical = normalizeTagCode(decodeURIComponent(code));
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(code);
+  } catch {
+    decoded = "";
+  }
+  const canonical = normalizeTagCode(decoded);
   if (!canonical) {
     return <p className={styles.text}>Este link de rótulo não é válido. Confira com a sua farmácia.</p>;
   }

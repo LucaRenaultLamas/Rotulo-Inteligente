@@ -10,14 +10,19 @@ export const metadata: Metadata = { title: "Receitas" };
 
 type Search = Promise<{ salva?: string }>;
 
-const SAVED: Record<string, string> = { ativa: "Receita salva e ativa.", rascunho: "Rascunho da receita salvo." };
+const SAVED: Record<string, { tone: "info" | "warning"; text: string }> = {
+  ativa: { tone: "info", text: "Receita salva e ativa." },
+  rascunho: { tone: "info", text: "Rascunho da receita salvo." },
+  "sem-foto": { tone: "warning", text: "Receita salva como rascunho, mas a foto não foi enviada. Abra a receita e tente de novo." },
+  incompleta: { tone: "warning", text: "Receita salva como rascunho, mas não foi possível concluir a ativação. Tente de novo." },
+};
 
 // Lista provisória: a tela ainda não foi desenhada no Figma (usa o componente Tabela).
 async function Prescriptions({ searchParams }: { searchParams: Search }) {
   const [{ salva }, prescriptions] = await Promise.all([searchParams, listPrescriptions()]);
   return (
     <>
-      {salva && SAVED[salva] && <Notice>{SAVED[salva]}</Notice>}
+      {salva && SAVED[salva] && <Notice tone={SAVED[salva].tone}>{SAVED[salva].text}</Notice>}
       <Card flush>
         <div className={styles.toolbar}>
           <ButtonLink href="/receitas/nova">+ Nova receita</ButtonLink>

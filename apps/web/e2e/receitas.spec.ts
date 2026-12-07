@@ -26,10 +26,7 @@ test("paciente sem consentimento bloqueia a receita", async ({ page }) => {
   await expect(page.getByText("Sem consentimento LGPD")).toBeVisible();
   await expect(page.getByRole("button", { name: "Salvar e gravar tag" })).toBeDisabled();
 
-  await fillPrescriber(page);
-  await page.getByLabel("Medicamento").selectOption({ index: 1 });
-  await page.getByRole("button", { name: "Salvar rascunho" }).click();
-  await expect(page.getByText("Paciente sem consentimento LGPD. Registre o consentimento na ficha do paciente.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Salvar rascunho" })).toBeDisabled();
 });
 
 test("foto acima de 10 MB e arquivo renomeado são recusados", async ({ page }) => {
