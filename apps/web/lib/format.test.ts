@@ -28,3 +28,13 @@ describe("greeting (America/Sao_Paulo)", () => {
   test("night", () => expect(greeting(new Date("2026-12-07T23:30:00Z"))).toBe("Boa noite"));
   test("after midnight is still night", () => expect(greeting(new Date("2026-12-07T05:00:00Z"))).toBe("Boa noite"));
 });
+
+import { formatLastRead } from "./format";
+
+describe("formatLastRead (America/Sao_Paulo)", () => {
+  const now = new Date("2026-12-07T15:00:00Z"); // 12:00 em São Paulo
+  test("today", () => expect(formatLastRead("2026-12-07T11:12:00Z", now)).toBe("hoje, 08:12"));
+  test("yesterday", () => expect(formatLastRead("2026-12-07T00:40:00Z", now)).toBe("ontem, 21:40"));
+  test("older", () => expect(formatLastRead("2026-12-03T01:05:00Z", now)).toBe("02/12, 22:05"));
+  test("never read", () => expect(formatLastRead(null, now)).toBe("—"));
+});

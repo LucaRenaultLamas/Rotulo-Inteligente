@@ -29,8 +29,8 @@ export function TwoLine({ primary, secondary }: { primary: ReactNode; secondary?
   );
 }
 
-export function TableLink(props: ComponentProps<typeof Link>) {
-  return <Link className={styles.link} {...props} />;
+export function TableLink({ className, ...props }: ComponentProps<typeof Link>) {
+  return <Link className={[styles.link, className].filter(Boolean).join(" ")} {...props} />;
 }
 
 export function EmptyRow({ colSpan, children }: { colSpan: number; children: ReactNode }) {

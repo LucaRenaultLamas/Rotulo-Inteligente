@@ -1,0 +1,45 @@
+.page {
+  padding: var(--space-32);
+}
+.toolbar {
+  display: flex;
+  gap: var(--space-12);
+  margin-bottom: var(--space-24);
+}
+/* Etiqueta 50 × 30 mm */
+.label {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1mm;
+  width: 50mm;
+  height: 30mm;
+  padding: 2mm 3mm;
+  border: 1px dashed var(--color-border-control);
+  background: var(--color-surface-card);
+  color: #000;
+}
+.name {
+  font-size: 9pt;
+  font-weight: var(--font-weight-bold);
+}
+.code {
+  font-size: 12pt;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.meta {
+  font-size: 7pt;
+}
+@media print {
+  .toolbar {
+    display: none;
+  }
+  .page {
+    padding: 0;
+  }
+  .label {
+    border: 0;
+  }
+}

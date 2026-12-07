@@ -49,3 +49,17 @@ export function greeting(now: Date): string {
   if (hour >= AFTERNOON_START && hour < NIGHT_START) return "Boa tarde";
   return "Boa noite";
 }
+
+const dayKey = (date: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE }).format(date); // 2026-12-07
+
+/** Última leitura da tag: "hoje, 08:12", "ontem, 21:40" ou "02/12, 22:05". */
+export function formatLastRead(iso: string | null, now: Date): string {
+  if (!iso) return "—";
+  const read = new Date(iso);
+  const time = new Intl.DateTimeFormat("pt-BR", { timeZone: TIME_ZONE, hour: "2-digit", minute: "2-digit" }).format(read);
+  const yesterday = new Date(now.getTime() - 86_400_000);
+  if (dayKey(read) === dayKey(now)) return `hoje, ${time}`;
+  if (dayKey(read) === dayKey(yesterday)) return `ontem, ${time}`;
+  const day = new Intl.DateTimeFormat("pt-BR", { timeZone: TIME_ZONE, day: "2-digit", month: "2-digit" }).format(read);
+  return `${day}, ${time}`;
+}

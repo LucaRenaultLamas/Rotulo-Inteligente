@@ -1,0 +1,23 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-18);
+  min-height: 100vh;
+  padding: var(--space-32) var(--space-24);
+  background: var(--color-surface-sidebar);
+  color: var(--color-text-on-primary);
+}
+.brand {
+  margin-bottom: var(--space-24);
+}
+.title {
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--font-line-height-tight);
+}
+.text {
+  max-width: 480px;
+  font-size: var(--font-size-lead);
+  line-height: var(--font-line-height-relaxed);
+  color: var(--color-text-on-sidebar);
+}
