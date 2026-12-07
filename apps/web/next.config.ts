@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
       // Foto da receita: até 10 MB (limite do bucket) + folga do multipart.
       bodySizeLimit: "11mb",
     },
+    // O proxy.ts guarda o corpo em memória; o padrão (10 MB) cortaria a foto no limite.
+    proxyClientMaxBodySize: "11mb",
   },
 };
 

@@ -1,0 +1,113 @@
+.form {
+  display: flex;
+  gap: var(--space-20);
+  align-items: flex-start;
+}
+.main {
+  flex: 1 0 0;
+  min-width: 0;
+}
+.side {
+  width: 420px;
+  flex-shrink: 0;
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-14);
+}
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-22) var(--space-16);
+  border: 2px dashed var(--color-border-dropzone);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-dropzone);
+  text-align: center;
+}
+.dropzoneTitle {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+}
+.dropzoneCode {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--font-letter-spacing-wide);
+  color: var(--color-primary);
+}
+.dropzoneNote {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+.summary {
+  font-size: var(--font-size-base);
+  line-height: var(--font-line-height-body);
+}
+.days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+}
+.day {
+  position: relative;
+}
+.day input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  cursor: pointer;
+}
+.day span {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 var(--space-12);
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-sm);
+}
+.day input:checked + span {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-text-on-primary);
+  font-weight: var(--font-weight-semibold);
+}
+.day input:focus-visible + span {
+  outline: 2px solid var(--color-brand-mark);
+  outline-offset: 2px;
+}
+.groupLabel {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-label);
+}
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.error {
+  font-size: var(--font-size-xs);
+  color: var(--color-status-danger-fg);
+}
+.link {
+  border: 0;
+  padding: 0;
+  background: none;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary);
+  cursor: pointer;
+  align-self: flex-start;
+}
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--space-18) var(--space-18) var(--space-8);
+}

@@ -66,3 +66,80 @@ export function formatPosology(dose: string, frequency: Frequency): string {
   if (frequency.times === 1) return `${dose} ${frequency.period === "dia" ? "ao dia" : "por semana"}`;
   return `${dose} ${formatFrequency(frequency)}`;
 }
+
+export const WEEKDAYS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"] as const;
+
+const FIRST_DOSE_HOUR = 8;
+const LAST_DOSE_HOUR = 20;
+const DAYS_PER_UNIT: Record<DurationUnit, number> = { dias: 1, semanas: 7, meses: 30 };
+
+const pad = (value: number) => String(value).padStart(2, "0");
+
+/** Horários sugeridos, espalhados entre 8h e 20h. */
+export function defaultTimes(count: number): string[] {
+  if (count <= 1) return [`${pad(FIRST_DOSE_HOUR)}:00`];
+  const step = ((LAST_DOSE_HOUR - FIRST_DOSE_HOUR) * 60) / (count - 1);
+  return range(count).map((n) => {
+    const minutes = Math.round(FIRST_DOSE_HOUR * 60 + (n - 1) * step);
+    return `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
+  });
+}
+
+export type Posology = { dose: string; frequency: Frequency; duration: Duration | null };
+
+const normalizeDose = (dose: string) => dose.trim().replace(/\s+/g, " ").toLowerCase();
+
+/** Valores padrão do medicamento nos pontos em que a receita difere (para o aviso). */
+export function differencesFromDefault(prescribed: Posology, standard: Posology): string[] {
+  const differences: string[] = [];
+  if (normalizeDose(prescribed.dose) !== normalizeDose(standard.dose)) differences.push(standard.dose);
+  if (encodeFrequency(prescribed.frequency) !== encodeFrequency(standard.frequency)) {
+    differences.push(formatFrequency(standard.frequency));
+  }
+  const sameDuration =
+    prescribed.duration?.value === standard.duration?.value && prescribed.duration?.unit === standard.duration?.unit;
+  if (!sameDuration) differences.push(standard.duration ? formatDuration(standard.duration) : "uso contínuo");
+  return differences;
+}
+
+/** "9h", "20h30" */
+function formatTime(time: string): string {
+  const [hours, minutes] = time.split(":").map(Number);
+  return minutes ? `${hours}h${pad(minutes)}` : `${hours}h`;
+}
+
+/** "a", "a e b", "a, b e c" */
+function joinList(items: string[]): string {
+  return items.length <= 1 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} e ${items[items.length - 1]}`;
+}
+
+function doseCount(frequency: Frequency, duration: Duration): { count: number; approximate: boolean } {
+  const days = duration.value * DAYS_PER_UNIT[duration.unit];
+  if (frequency.period === "dia") return { count: frequency.times * days, approximate: duration.unit === "meses" };
+  return { count: frequency.times * Math.round(days / 7), approximate: days % 7 !== 0 };
+}
+
+export type ReminderPlan = {
+  patientName: string;
+  frequency: Frequency;
+  weekdays: number[];
+  times: string[];
+  duration: Duration | null;
+};
+
+/** Frase do resumo (Figma 4:2): "Ana recebe 1 lembrete por semana, domingo às 9h, por 12 semanas (12 doses)." */
+export function summarizeReminders(plan: ReminderPlan): string {
+  const firstName = plan.patientName.trim().split(/\s+/)[0] || "O paciente";
+  const { times: count, period } = plan.frequency;
+  const reminders = `${count} ${count === 1 ? "lembrete" : "lembretes"} por ${period}`;
+  const when =
+    period === "dia"
+      ? `às ${joinList(plan.times.map(formatTime))}`
+      : `${joinList(plan.weekdays.map((day) => WEEKDAYS[day]))} às ${formatTime(plan.times[0] ?? "08:00")}`;
+  let span = "em uso contínuo";
+  if (plan.duration) {
+    const doses = doseCount(plan.frequency, plan.duration);
+    span = `por ${formatDuration(plan.duration)} (${doses.approximate ? "cerca de " : ""}${doses.count} doses)`;
+  }
+  return `${firstName} recebe ${reminders}, ${when}, ${span}.`;
+}
