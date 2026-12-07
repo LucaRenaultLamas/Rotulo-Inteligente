@@ -6,7 +6,8 @@
     "build": "turbo run build",
     "test": "turbo run test",
     "lint": "turbo run lint",
-    "typecheck": "turbo run typecheck"
+    "typecheck": "turbo run typecheck",
+    "db:types": "supabase gen types typescript --schema public > packages/db/src/database.types.ts"
   },
   "devDependencies": {
     "supabase": "3.5.0",
