@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import styles from "./Topbar.module.css";
 
 /** Topo da página (Figma 2:61): trilha, título e usuário à direita. */
-export function Topbar({ crumb, title, user }: { crumb: string; title: string; user: ReactNode }) {
+export function Topbar({ crumb, title, user }: { crumb: string; title: ReactNode; user: ReactNode }) {
   return (
     <header className={styles.topbar}>
       <div className={styles.titles}>

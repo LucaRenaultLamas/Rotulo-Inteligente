@@ -1,0 +1,51 @@
+const TIME_ZONE = "America/Sao_Paulo";
+const MORNING_START = 5;
+const AFTERNOON_START = 12;
+const NIGHT_START = 18;
+
+/** 12345678000190 → 12.345.678/0001-90 */
+export function formatCnpj(cnpj: string): string {
+  const match = /^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/.exec(cnpj);
+  return match ? `${match[1]}.${match[2]}.${match[3]}/${match[4]}-${match[5]}` : cnpj;
+}
+
+/** +5531998765432 → (31) 99876-5432 */
+export function formatPhone(e164: string): string {
+  const match = /^\+55(\d{2})(\d{4,5})(\d{4})$/.exec(e164);
+  return match ? `(${match[1]}) ${match[2]}-${match[3]}` : e164;
+}
+
+/** 2026-12-02 → 02/12/2026 (data sem fuso, como vem do Postgres `date`). */
+export function formatDate(isoDate: string): string {
+  const [year, month, day] = isoDate.slice(0, 10).split("-");
+  return `${day}/${month}/${year}`;
+}
+
+/** Data e hora curtas no fuso de São Paulo: 07/12, 08:12 */
+export function formatDateTime(iso: string): string {
+  return new Intl.DateTimeFormat("pt-BR", {
+    timeZone: TIME_ZONE,
+    day: "2-digit",
+    month: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(iso));
+}
+
+/** Iniciais do primeiro e do último nome (avatar). */
+export function initials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  const first = parts[0]?.[0] ?? "";
+  const last = parts.length > 1 ? parts[parts.length - 1][0] : "";
+  return `${first}${last}`.toUpperCase();
+}
+
+/** Saudação pelo horário de São Paulo. */
+export function greeting(now: Date): string {
+  const hour = Number(
+    new Intl.DateTimeFormat("en-US", { timeZone: TIME_ZONE, hour: "numeric", hourCycle: "h23" }).format(now),
+  );
+  if (hour >= MORNING_START && hour < AFTERNOON_START) return "Bom dia";
+  if (hour >= AFTERNOON_START && hour < NIGHT_START) return "Boa tarde";
+  return "Boa noite";
+}

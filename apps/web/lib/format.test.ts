@@ -1,0 +1,30 @@
+import { describe, expect, test } from "vitest";
+import { formatCnpj, formatDate, formatPhone, greeting, initials } from "./format";
+
+describe("formatCnpj", () => {
+  test("formats 14 digits", () => expect(formatCnpj("12345678000190")).toBe("12.345.678/0001-90"));
+  test("returns input when it is not 14 digits", () => expect(formatCnpj("123")).toBe("123"));
+});
+
+describe("formatPhone", () => {
+  test("formats a Brazilian mobile in E.164", () => expect(formatPhone("+5531998765432")).toBe("(31) 99876-5432"));
+  test("formats a Brazilian landline", () => expect(formatPhone("+553133334444")).toBe("(31) 3333-4444"));
+  test("returns input when it is not +55", () => expect(formatPhone("+14155550100")).toBe("+14155550100"));
+});
+
+describe("formatDate", () => {
+  test("formats ISO date as dd/mm/aaaa", () => expect(formatDate("2026-12-02")).toBe("02/12/2026"));
+});
+
+describe("initials", () => {
+  test("uses first and last name", () => expect(initials("Marina Souza")).toBe("MS"));
+  test("uses single name", () => expect(initials("marina")).toBe("M"));
+  test("ignores extra spaces", () => expect(initials("  Ana  Ribeiro  Lopes ")).toBe("AL"));
+});
+
+describe("greeting (America/Sao_Paulo)", () => {
+  test("morning", () => expect(greeting(new Date("2026-12-07T11:00:00Z"))).toBe("Bom dia"));
+  test("afternoon", () => expect(greeting(new Date("2026-12-07T16:00:00Z"))).toBe("Boa tarde"));
+  test("night", () => expect(greeting(new Date("2026-12-07T23:30:00Z"))).toBe("Boa noite"));
+  test("after midnight is still night", () => expect(greeting(new Date("2026-12-07T05:00:00Z"))).toBe("Boa noite"));
+});

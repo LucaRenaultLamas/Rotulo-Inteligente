@@ -1,0 +1,33 @@
+.stats {
+  display: flex;
+  gap: var(--space-20);
+}
+.stat {
+  flex: 1 0 0;
+  gap: var(--space-6);
+}
+.statLabel {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+.statValue {
+  font-size: var(--font-size-4xl);
+  font-weight: var(--font-weight-bold);
+}
+.statDelta {
+  font-size: var(--font-size-sm);
+  color: var(--color-status-success-fg);
+}
+.statMuted {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+.count {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+.shortcuts {
+  width: 360px;
+  flex-shrink: 0;
+  gap: var(--space-12);
+}

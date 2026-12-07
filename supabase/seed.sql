@@ -7,22 +7,22 @@
 -- Farmácia Outra (para testar isolamento à mão):
 --   outra@farmaciaoutra.test farmacêutica
 
-create function pg_temp.seed_user(uid uuid, user_email text) returns void language sql as $$
+create function pg_temp.seed_user(uid uuid, user_email text, full_name text) returns void language sql as $$
   insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
     raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
     confirmation_token, email_change, email_change_token_new, recovery_token)
   values ('00000000-0000-0000-0000-000000000000', uid, 'authenticated', 'authenticated', user_email,
     extensions.crypt('rotulo-dev-local', extensions.gen_salt('bf')), now(),
-    '{"provider":"email","providers":["email"]}', '{}', now(), now(), '', '', '', '');
+    '{"provider":"email","providers":["email"]}', json_build_object('full_name', full_name)::jsonb, now(), now(), '', '', '', '');
   insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
   values (gen_random_uuid(), uid, uid::text,
     json_build_object('sub', uid::text, 'email', user_email, 'email_verified', true)::jsonb,
     'email', now(), now(), now());
 $$;
 
-select pg_temp.seed_user('11111111-1111-1111-1111-111111111111', 'marina@formulaviva.test');
-select pg_temp.seed_user('11111111-1111-1111-1111-222222222222', 'admin@formulaviva.test');
-select pg_temp.seed_user('99999999-9999-9999-9999-999999999999', 'outra@farmaciaoutra.test');
+select pg_temp.seed_user('11111111-1111-1111-1111-111111111111', 'marina@formulaviva.test', 'Marina Souza');
+select pg_temp.seed_user('11111111-1111-1111-1111-222222222222', 'admin@formulaviva.test', 'Carla Admin');
+select pg_temp.seed_user('99999999-9999-9999-9999-999999999999', 'outra@farmaciaoutra.test', 'Otávio Outra');
 
 insert into public.pharmacies (id, name, cnpj) values
   ('aaaaaaaa-0000-0000-0000-000000000001', 'Farmácia Fórmula Viva', '12345678000190'),

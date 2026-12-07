@@ -1,0 +1,32 @@
+"use server";
+
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { REMEMBER_COOKIE } from "@/lib/supabase/session-cookies";
+import { parseLogin } from "@/lib/validation/auth";
+import type { FormState } from "@/lib/validation/result";
+
+export async function signIn(_previous: FormState, formData: FormData): Promise<FormState> {
+  const parsed = parseLogin(formData);
+  if (!parsed.ok) return { fieldErrors: parsed.fieldErrors };
+
+  const { email, password, remember } = parsed.data;
+  const store = await cookies();
+  // Precisa existir antes do login: o cliente decide o tempo de vida dos cookies da sessão.
+  store.set(REMEMBER_COOKIE, remember ? "1" : "0", { httpOnly: true, sameSite: "lax", path: "/", secure: process.env.NODE_ENV === "production" });
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) {
+    // Mensagem única: não revela se o e-mail existe.
+    return { error: "E-mail ou senha incorretos." };
+  }
+  redirect("/");
+}
+
+export async function signOut(): Promise<void> {
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+  redirect("/login");
+}

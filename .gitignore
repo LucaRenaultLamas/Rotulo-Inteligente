@@ -32,3 +32,6 @@ Thumbs.db
 npm-debug.log*
 .pnpm-debug.log*
 .vercel
+
+# screenshots de conferência do E2E
+apps/web/e2e/__screens__/
