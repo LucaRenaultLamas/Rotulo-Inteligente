@@ -5,11 +5,11 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { REMEMBER_COOKIE } from "@/lib/supabase/session-cookies";
 import { parseLogin } from "@/lib/validation/auth";
-import type { FormState } from "@/lib/validation/result";
+import { formValues, type FormState } from "@/lib/validation/result";
 
 export async function signIn(_previous: FormState, formData: FormData): Promise<FormState> {
   const parsed = parseLogin(formData);
-  if (!parsed.ok) return { fieldErrors: parsed.fieldErrors };
+  if (!parsed.ok) return { fieldErrors: parsed.fieldErrors, values: formValues(formData) };
 
   const { email, password, remember } = parsed.data;
   const store = await cookies();
@@ -20,7 +20,7 @@ export async function signIn(_previous: FormState, formData: FormData): Promise<
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) {
     // Mensagem única: não revela se o e-mail existe.
-    return { error: "E-mail ou senha incorretos." };
+    return { error: "E-mail ou senha incorretos.", values: formValues(formData) };
   }
   redirect("/");
 }

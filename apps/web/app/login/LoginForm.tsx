@@ -19,7 +19,15 @@ export function LoginForm() {
         <p className={styles.subtitle}>Acesso para farmácias e indústria</p>
       </div>
       {state.error && <Notice tone="danger">{state.error}</Notice>}
-      <TextField label="E-mail" name="email" type="email" autoComplete="email" required error={state.fieldErrors?.email} />
+      <TextField
+        label="E-mail"
+        name="email"
+        type="email"
+        autoComplete="email"
+        required
+        defaultValue={state.values?.email}
+        error={state.fieldErrors?.email}
+      />
       <TextField
         label="Senha"
         name="password"
@@ -29,7 +37,7 @@ export function LoginForm() {
         error={state.fieldErrors?.password}
       />
       <div className={styles.row}>
-        <Checkbox name="remember" defaultChecked>
+        <Checkbox name="remember" defaultChecked={state.values ? state.values.remember === "on" : true}>
           Manter conectado
         </Checkbox>
         <button type="button" className={styles.link} onClick={() => setShowSupport(true)}>

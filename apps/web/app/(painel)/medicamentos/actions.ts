@@ -5,14 +5,14 @@ import { z } from "zod";
 import { getCurrentMember } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { parseMedication } from "@/lib/validation/medication";
-import type { FormState } from "@/lib/validation/result";
+import { formValues, type FormState } from "@/lib/validation/result";
 
 const SAVE_ERROR = "Não foi possível salvar o medicamento. Tente de novo.";
 
 export async function saveMedication(_previous: FormState, formData: FormData): Promise<FormState> {
   const member = await getCurrentMember();
   const parsed = parseMedication(formData);
-  if (!parsed.ok) return { fieldErrors: parsed.fieldErrors, error: "Confira os campos destacados." };
+  if (!parsed.ok) return { fieldErrors: parsed.fieldErrors, error: "Confira os campos destacados.", values: formValues(formData) };
 
   const publish = formData.get("intent") === "publicar";
   const idField = formData.get("id");
@@ -31,7 +31,7 @@ export async function saveMedication(_previous: FormState, formData: FormData): 
 
   if (result.error) {
     console.error("saveMedication", result.error.code, result.error.message);
-    return { error: SAVE_ERROR };
+    return { error: SAVE_ERROR, values: formValues(formData) };
   }
   redirect(`/medicamentos?id=${result.data.id}&salvo=1`);
 }

@@ -14,6 +14,8 @@ test("senha errada mostra mensagem sem revelar se o e-mail existe", async ({ pag
   await page.getByLabel("Senha").fill("senha-errada");
   await page.getByRole("button", { name: "Entrar" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "E-mail ou senha incorretos." })).toBeVisible();
+  await expect(page.getByLabel("E-mail")).toHaveValue(MARINA.email);
+  await expect(page.getByLabel("Senha")).toHaveValue("");
 });
 
 test("e-mail inválido mostra erro no campo", async ({ page }) => {

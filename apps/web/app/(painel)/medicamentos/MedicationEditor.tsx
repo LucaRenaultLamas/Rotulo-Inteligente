@@ -20,6 +20,7 @@ const FORMS = [
 export function MedicationEditor({ medication, saved }: { medication: Medication | null; saved: boolean }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveMedication, {});
   const errors = state.fieldErrors ?? {};
+  const sent = state.values;
   const published = medication?.status === "publicado";
   const forms = medication && !FORMS.includes(medication.form) ? [medication.form, ...FORMS] : FORMS;
   const duration =
@@ -40,11 +41,11 @@ export function MedicationEditor({ medication, saved }: { medication: Medication
         {medication && <input type="hidden" name="id" value={medication.id} />}
         <SectionTitle>Identificação</SectionTitle>
         <FieldRow>
-          <TextField label="Nome" name="name" defaultValue={medication?.name} required maxLength={200} error={errors.name} />
+          <TextField label="Nome" name="name" defaultValue={sent?.name ?? medication?.name} required maxLength={200} error={errors.name} />
           <TextField
             label="Princípio ativo"
             name="active_ingredient"
-            defaultValue={medication?.active_ingredient ?? ""}
+            defaultValue={sent?.active_ingredient ?? medication?.active_ingredient ?? ""}
             maxLength={200}
             error={errors.active_ingredient}
           />
@@ -53,11 +54,11 @@ export function MedicationEditor({ medication, saved }: { medication: Medication
           <TextField
             label="Concentração"
             name="concentration"
-            defaultValue={medication?.concentration ?? ""}
+            defaultValue={sent?.concentration ?? medication?.concentration ?? ""}
             maxLength={100}
             error={errors.concentration}
           />
-          <SelectField label="Forma" name="form" defaultValue={medication?.form ?? ""} required error={errors.form}>
+          <SelectField label="Forma" name="form" defaultValue={sent?.form ?? medication?.form ?? ""} required error={errors.form}>
             <option value="" disabled>
               Escolha
             </option>
@@ -69,7 +70,7 @@ export function MedicationEditor({ medication, saved }: { medication: Medication
             label="Registro Anvisa"
             name="anvisa_registry"
             placeholder="Manipulado"
-            defaultValue={medication?.anvisa_registry ?? ""}
+            defaultValue={sent?.anvisa_registry ?? medication?.anvisa_registry ?? ""}
             maxLength={50}
             error={errors.anvisa_registry}
           />
@@ -80,7 +81,7 @@ export function MedicationEditor({ medication, saved }: { medication: Medication
             label="Dose"
             name="default_dose"
             placeholder="1 cápsula"
-            defaultValue={medication?.default_dose}
+            defaultValue={sent?.default_dose ?? medication?.default_dose}
             required
             maxLength={100}
             error={errors.default_dose}
@@ -89,9 +90,10 @@ export function MedicationEditor({ medication, saved }: { medication: Medication
             label="Frequência"
             name="frequency"
             defaultValue={
-              medication
+              sent?.frequency ??
+              (medication
                 ? encodeFrequency({ period: medication.default_frequency_period, times: medication.default_frequency_times })
-                : "dia:1"
+                : "dia:1")
             }
             error={errors.frequency}
           >
@@ -101,7 +103,7 @@ export function MedicationEditor({ medication, saved }: { medication: Medication
               </option>
             ))}
           </SelectField>
-          <TextField label="Duração" name="duration" placeholder="Uso contínuo" defaultValue={duration} error={errors.duration} />
+          <TextField label="Duração" name="duration" placeholder="Uso contínuo" defaultValue={sent?.duration ?? duration} error={errors.duration} />
         </FieldRow>
         <p className={styles.hint}>Usada só quando o paciente não tem receita vinculada à tag.</p>
         <SectionTitle>Resumo da bula</SectionTitle>
@@ -109,7 +111,7 @@ export function MedicationEditor({ medication, saved }: { medication: Medication
           label="Resumo da bula"
           hideLabel
           name="leaflet_summary"
-          defaultValue={medication?.leaflet_summary ?? ""}
+          defaultValue={sent?.leaflet_summary ?? medication?.leaflet_summary ?? ""}
           maxLength={4000}
           error={errors.leaflet_summary}
         />

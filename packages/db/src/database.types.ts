@@ -218,6 +218,9 @@ isOneToOne: false
             "confirm_tag_written":
 { Args: { "tag_id": string }; Returns: undefined
                            },
+"register_patient":
+{ Args: { "p_birth_date": string,"p_caregiver_name"?: string,"p_caregiver_phone"?: string,"p_caregiver_sharing"?: boolean,"p_cpf"?: string,"p_email"?: string,"p_full_name": string,"p_health_data"?: boolean,"p_pharmacy_id": string,"p_phone": string }; Returns: string
+                           },
 "register_tag_read":
 { Args: { "tag_code": string }; Returns: undefined
                            }

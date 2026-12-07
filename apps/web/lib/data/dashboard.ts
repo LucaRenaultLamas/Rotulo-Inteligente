@@ -82,7 +82,7 @@ export async function getDashboard() {
       key: `c-${c.id}`,
       item: "Consentimento LGPD pendente",
       subject: c.patients?.full_name ?? "",
-      href: `/pacientes`,
+      href: `/pacientes/${c.patients?.id ?? ""}`,
     })),
     ...check(withoutPrescription, "tags sem receita").map((t) => ({
       kind: "sem-receita" as const,
