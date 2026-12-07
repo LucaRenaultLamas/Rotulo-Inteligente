@@ -1,0 +1,19 @@
+{
+  "name": "rotulo-inteligente",
+  "private": true,
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck"
+  },
+  "devDependencies": {
+    "supabase": "3.5.0",
+    "turbo": "2.11.14"
+  },
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=24"
+  }
+}

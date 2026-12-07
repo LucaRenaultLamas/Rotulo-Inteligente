@@ -1,0 +1,34 @@
+# dependências
+node_modules/
+.pnp
+.pnp.*
+
+# build
+.next/
+out/
+build/
+dist/
+.turbo/
+*.tsbuildinfo
+next-env.d.ts
+
+# testes
+coverage/
+playwright-report/
+test-results/
+
+# env (só .env.example vai para o git)
+.env*
+!.env.example
+
+# supabase local
+supabase/.branches/
+supabase/.temp/
+
+# sistema / logs
+.DS_Store
+Thumbs.db
+*.pem
+npm-debug.log*
+.pnpm-debug.log*
+.vercel
