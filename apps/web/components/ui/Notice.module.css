@@ -1,0 +1,9 @@
+.notice {
+  padding: var(--space-14) var(--space-16);
+  border-radius: var(--radius-lg);
+  font-size: var(--font-size-md);
+  line-height: var(--font-line-height-body);
+}
+.info { background: var(--color-notice-info-bg); color: var(--color-notice-info-fg); }
+.warning { background: var(--color-notice-warning-bg); color: var(--color-notice-warning-fg); }
+.danger { background: var(--color-status-danger-bg); color: var(--color-status-danger-fg); }

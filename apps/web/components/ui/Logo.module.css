@@ -1,0 +1,19 @@
+/* Medidas fixas do Figma: marca 32px no menu (2:41) e 40px no login (2:5). */
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-10);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-on-primary);
+}
+.mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-brand-mark);
+  color: var(--color-surface-sidebar);
+}
+.sm .mark { width: 32px; height: 32px; border-radius: var(--radius-md); font-size: 15.04px; }
+.sm .name { font-size: 17.92px; }
+.lg .mark { width: 40px; height: 40px; border-radius: var(--radius-lg); font-size: 18.8px; }
+.lg .name { font-size: 22.4px; }

@@ -1,0 +1,24 @@
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-10);
+  font-size: var(--font-size-md);
+  line-height: var(--font-line-height-body);
+  cursor: pointer;
+}
+.input {
+  appearance: none;
+  flex-shrink: 0;
+  width: var(--size-checkbox);
+  height: var(--size-checkbox);
+  margin: 0;
+  border: 2px solid var(--color-border-control);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-card) center / 12px 12px no-repeat;
+  cursor: pointer;
+}
+.input:checked {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary);
+  background-image: url("/icons/check.svg");
+}
